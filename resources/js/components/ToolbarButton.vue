@@ -5,7 +5,7 @@
     >
         <span :class="{ invisible: processing || loading }">
             <slot />
-            <Icon v-if="type" type="solid" :name="iconName" />
+            <NovaIcon v-if="type" type="solid" :name="iconName" />
         </span>
 
         <span
@@ -19,13 +19,13 @@
 </template>
 
 <script>
-    import { Icon } from "laravel-nova-ui";
+    import NovaIcon from "./NovaIcon.js";
 
-    // Nova 5 icons are Heroicons v2 (laravel-nova-ui); keep accepting the Nova 4 names used by the tool.
+    // Heroicons v2 names; NovaIcon maps them back for Nova 4.
     const legacyNames = { refresh: "arrow-path", search: "magnifying-glass" };
 
     export default {
-        components: { Icon },
+        components: { NovaIcon },
         computed: {
             iconName() {
                 return legacyNames[this.type] || this.type;

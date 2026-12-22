@@ -11,6 +11,7 @@
 - Select variables send the option key, not its label
 - `run_by` falls back to "unknown" when the user has no name
 - Dark mode follows Nova's theme instead of the OS setting
+- Toolbar and empty-state icons render on Nova 5 (Heroicons v2 via `laravel-nova-ui`); Nova 4 keeps its own `Icon`
 - Removed the `stepanenko3/laravel-helpers` dependency
 
 ## [4.4.0](#)
