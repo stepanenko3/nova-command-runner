@@ -37,12 +37,12 @@
             ]
         }
     },
-    "repositories": [
-        {
+    "repositories": {
+        "nova": {
             "type": "composer",
-            "url": "https://laravelsatis.com"
+            "url": "https://nova.laravel.com"
         }
-    ],
+    },
     "scripts": {
         "test": "phpunit"
     },
