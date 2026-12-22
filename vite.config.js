@@ -1,42 +1,37 @@
 import tailwindcss from "@tailwindcss/vite";
 import vue from "@vitejs/plugin-vue";
-import { resolve } from "path";
+import { resolve } from "node:path";
 import { defineConfig } from "vite";
 
 export default defineConfig({
     plugins: [vue(), tailwindcss()],
 
     define: {
-        "process.env": process.env, // Vite ditched process.env, so we need to pass it in
+        "process.env.NODE_ENV": JSON.stringify("production"),
     },
 
     build: {
-        outDir: resolve(__dirname, "dist"),
+        outDir: resolve(import.meta.dirname, "dist"),
         emptyOutDir: true,
-        target: "ES2022",
+        target: "es2022",
         minify: true,
-        manifest: true,
         lib: {
-            entry: resolve(__dirname, "resources/js/tool.js"),
+            entry: resolve(import.meta.dirname, "resources/js/tool.js"),
             name: "tool",
             formats: ["umd"],
             fileName: () => "js/tool.js",
+            cssFileName: "css/tool",
         },
-        rollupOptions: {
-            input: resolve(__dirname, "resources/js/tool.js"),
-            external: ["vue", "Nova", "LaravelNova"],
+        // Nova 5 provides Vue and its own helpers as globals (as in laravel/nova-devtool).
+        rolldownOptions: {
+            external: ["vue", "laravel-nova", "laravel-nova-ui"],
             output: {
                 globals: {
                     vue: "Vue",
-                    nova: "Nova",
                     "laravel-nova": "LaravelNova",
+                    "laravel-nova-ui": "LaravelNovaUi",
                 },
-                assetFileNames: "css/tool.css",
             },
         },
-    },
-
-    optimizeDeps: {
-        include: ["vue", "@inertiajs/inertia", "@inertiajs/inertia-vue3", "axios"],
     },
 });

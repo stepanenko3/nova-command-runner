@@ -9,9 +9,12 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 
 class CommandsController
 {
+    public const CLEAR_HISTORY_COMMAND = 'cache:forget nova-command-runner-history';
+
     public function show()
     {
         return inertia('NovaCommandRunner');
@@ -23,7 +26,7 @@ class CommandsController
         $raw_commands = $data['commands'] ?? [];
         $commands = [];
 
-        if (is_array($commands)) {
+        if (is_array($raw_commands)) {
             foreach ($raw_commands as $label => $command) {
                 $parsed = [
                     'label' => $label,
@@ -43,7 +46,7 @@ class CommandsController
 
                 if (!empty($matches[0])) {
                     foreach ($matches[0] as $variable) {
-                        $parsed['variables'][$variable] = ['label' => $variable, 'field' => 'text', 'placeholder' => $variable, 'value' => ''];
+                        $parsed['variables'][$variable] = ['label' => $variable, 'field' => 'text', 'placeholder' => $variable, 'value' => '', 'required' => true];
                     }
                 }
 
@@ -65,6 +68,7 @@ class CommandsController
                             'value' => '',
                             'options' => $variable['options'] ?? [],
                             'placeholder' => $variable['placeholder'] ?? $variable['label'],
+                            'required' => (bool) ($variable['required'] ?? true),
                         ];
                     }
                 }
@@ -100,7 +104,13 @@ class CommandsController
     public function run(
         Request $request,
     ): array {
-        $command = CommandDto::createFromRequest($request);
+        try {
+            $command = $this->resolveCommand($request);
+        } catch (InvalidArgumentException $exception) {
+            abort(422, $exception->getMessage());
+        }
+
+        abort_if($command === null, 403, 'This command is not allowed.');
 
         // Get history before running the command. Because if the user runs cache:forget command,
         // We can still have our command history after clearing the cache.
@@ -116,7 +126,7 @@ class CommandsController
 
         $run = CommandService::runCommand($command, new RunDto());
 
-        if ($run->getCommand() === 'cache:forget nova-command-runner-history') {
+        if ($run->getCommand() === self::CLEAR_HISTORY_COMMAND) {
             $run->setResult('Command run history has been cleared successfully.');
             $history = [$run->toArray()];
         } else {
@@ -132,9 +142,54 @@ class CommandsController
 
         return [
             'status' => $run->getStatus(),
-            'result' => nl2br($run->getResult()),
+            'result' => $run->getResult(),
             'history' => $history,
         ];
+    }
+
+    /**
+     * Find out what the request is allowed to run. Never trust the command type,
+     * group, timeout or flags sent by the browser: configured commands are
+     * rebuilt from the config, and free-form commands are only accepted for the
+     * types listed in `custom_commands`.
+     */
+    protected function resolveCommand(
+        Request $request,
+    ): ?CommandDto {
+        $raw = $request->input('command.command');
+        $type = $request->input('command.command_type');
+
+        if (!is_string($raw) || trim($raw) === '') {
+            return null;
+        }
+
+        $variables = $request->input('command.variables');
+        $flags = $request->input('command.flags');
+
+        if ($raw === self::CLEAR_HISTORY_COMMAND) {
+            return CommandDto::createCustom($raw, CommandService::$TYPE_ARTISAN);
+        }
+
+        foreach ((array) config('nova-command-runner.commands', []) as $config) {
+            if (is_array($config) && ($config['run'] ?? null) === $raw) {
+                return CommandDto::createFromConfig(
+                    $config,
+                    is_array($variables) ? $variables : [],
+                    is_array($flags) ? $flags : [],
+                );
+            }
+        }
+
+        $allowedCustomTypes = array_intersect(
+            [CommandService::$TYPE_ARTISAN, CommandService::$TYPE_BASH],
+            (array) config('nova-command-runner.custom_commands', []),
+        );
+
+        if (is_string($type) && in_array($type, $allowedCustomTypes, true)) {
+            return CommandDto::createCustom($raw, $type);
+        }
+
+        return null;
     }
 
     protected function commandCanBeRun(
@@ -160,8 +215,8 @@ class CommandsController
 
         return collect($history)
             ->filter(function ($entry) use ($groupPatterns, $commandPatterns) {
-                $condition = ($groupPatterns !== false && in_array_wildcard($entry['group'], $groupPatterns))
-                    || ($commandPatterns !== false && in_array_wildcard($entry['run'], $commandPatterns));
+                $condition = ($groupPatterns !== false && Str::is($groupPatterns, (string) ($entry['group'] ?? '')))
+                    || ($commandPatterns !== false && Str::is($commandPatterns, (string) ($entry['run'] ?? '')));
 
                 return Arr::get($entry, 'status') === 'pending' && $condition;
             })

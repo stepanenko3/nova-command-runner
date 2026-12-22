@@ -25,14 +25,14 @@ class RunDto
     public function __construct()
     {
         if (auth()->check() && method_exists(auth()->user(), 'getArtisanRunByName')) {
-            $this->run_by = auth()->user()->getArtisanRunByName();
+            $this->run_by = (string) (auth()->user()->getArtisanRunByName() ?? __('unknown'));
         } else {
             $this->run_by = __('unknown');
         }
         $this->id = uniqid();
     }
 
-    public function getRanAt(): string
+    public function getRanAt(): ?string
     {
         return $this->ran_at;
     }
@@ -58,7 +58,7 @@ class RunDto
         return $this;
     }
 
-    public function getCommand(): string
+    public function getCommand(): ?string
     {
         return $this->command;
     }
@@ -71,20 +71,20 @@ class RunDto
         return $this;
     }
 
-    public function getGroup(): string
+    public function getGroup(): ?string
     {
         return $this->group;
     }
 
     public function setGroup(
-        string $group,
+        ?string $group,
     ): self {
         $this->group = $group;
 
         return $this;
     }
 
-    public function getType(): string
+    public function getType(): ?string
     {
         return $this->type;
     }
@@ -110,7 +110,7 @@ class RunDto
         return $this;
     }
 
-    public function getStatus(): string
+    public function getStatus(): ?string
     {
         return $this->status;
     }
@@ -123,7 +123,7 @@ class RunDto
         return $this;
     }
 
-    public function getResult(): string
+    public function getResult(): ?string
     {
         return $this->result;
     }
@@ -136,7 +136,7 @@ class RunDto
         return $this;
     }
 
-    public function getDuration(): float
+    public function getDuration(): ?float
     {
         return $this->duration;
     }

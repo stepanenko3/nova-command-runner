@@ -5,7 +5,7 @@
     >
         <span :class="{ invisible: processing || loading }">
             <slot />
-            <Icon v-if="type" solid :type="type" />
+            <NovaIcon v-if="type" type="solid" :name="iconName" />
         </span>
 
         <span
@@ -19,7 +19,18 @@
 </template>
 
 <script>
+    import NovaIcon from "./NovaIcon.js";
+
+    // Heroicons v2 names; NovaIcon maps them back for Nova 4.
+    const legacyNames = { refresh: "arrow-path", search: "magnifying-glass" };
+
     export default {
+        components: { NovaIcon },
+        computed: {
+            iconName() {
+                return legacyNames[this.type] || this.type;
+            },
+        },
         props: {
             type: {
                 type: String,

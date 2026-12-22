@@ -1,27 +1,30 @@
-# .github/workflows/duster.yml
 name: PHP Lint
 
 on:
-    push:
-        branches: main
-    pull_request:
+  push:
+    branches: main
+  pull_request:
 
 jobs:
   php-lint:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
 
-      - name: "Setup PHP"
-        uses: "shivammathur/setup-php@v2"
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
         with:
-          php-version: "latest"
+          php-version: latest
 
-      - name: "composer install"
-        run: composer install --no-cache --ignore-platform-reqs --no-interaction --prefer-dist --optimize-autoloader --apcu-autoloader
+      # Laravel Nova is a paid package: use the test-only stand-in from tests/Fixtures.
+      - name: Use the Nova stub
+        run: composer config repositories.nova '{"type":"path","url":"tests/Fixtures/nova-stub","options":{"symlink":false}}'
 
-      - name: "duster"
+      - name: Install dependencies
+        run: composer update --no-interaction --prefer-dist
+
+      - name: Duster
         uses: tighten/duster-action@v2
         with:
           args: lint --using=phpstan,tlint,phpcs,pint

@@ -167,7 +167,7 @@
                         <td
                             class="px-2 py-2 border-t border-gray-100 dark:border-gray-700 whitespace-nowrap cursor-pointer dark:bg-gray-800 group-hover:bg-gray-50 dark:group-hover:bg-gray-900"
                         >
-                            <pre v-html="value.result"></pre>
+                            <pre>{{ value.result }}</pre>
                         </td>
                         <td
                             class="px-2 py-2 border-t border-gray-100 dark:border-gray-700 whitespace-nowrap cursor-pointer dark:bg-gray-800 group-hover:bg-gray-50 dark:group-hover:bg-gray-900"
@@ -186,12 +186,12 @@
                 v-else
                 class="flex flex-col justify-center items-center px-6 py-8"
             >
-                <Icon
-                    type="search"
+                <NovaIcon
+                    name="magnifying-glass"
                     class="mb-3 text-gray-300 dark:text-gray-500"
                     width="50"
                     height="50"
-                ></Icon>
+                ></NovaIcon>
 
                 <h3 class="text-base font-normal mt-3">
                     {{ __("No Logs.") }}
@@ -241,8 +241,16 @@
                             v-if="variable.field === 'select'"
                             v-model="variable.value"
                         >
-                            <option v-for="option in variable.options">
-                                {{ option }}
+                            <option
+                                v-for="(optionLabel, optionValue) in variable.options"
+                                :key="optionValue"
+                                :value="
+                                    Array.isArray(variable.options)
+                                        ? optionLabel
+                                        : optionValue
+                                "
+                            >
+                                {{ optionLabel }}
                             </option>
                         </select>
 
@@ -304,6 +312,7 @@
 import { ref, onMounted } from "vue";
 import Button from "../components/Button.vue";
 import ToolbarButton from "../components/ToolbarButton.vue";
+import NovaIcon from "../components/NovaIcon.js";
 
 const __ = (key) => {
     return window.Nova && window.Nova.config && window.Nova.config('translations') && window.Nova.config('translations')[key] 
@@ -415,8 +424,9 @@ function runCommand() {
     if (runningCommand.value.variables) {
         Object.keys(runningCommand.value.variables).forEach((variable) => {
             if (
-                runningCommand.value.variables[variable].value == null ||
-                runningCommand.value.variables[variable].value.length === 0
+                runningCommand.value.variables[variable].required !== false &&
+                (runningCommand.value.variables[variable].value == null ||
+                    runningCommand.value.variables[variable].value.length === 0)
             ) {
                 readyToSubmit = false;
 

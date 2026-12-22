@@ -1,4 +1,3 @@
-# .github/workflows/duster.yml
 name: Front lint
 
 on:
@@ -6,31 +5,18 @@ on:
     branches: main
   pull_request:
 
-env:
-  NODE_VERSION: 20.10.0
-
 jobs:
-  application-test:
+  build:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
 
       - name: Setup Node
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v7
         with:
-          node-version: ${{env.NODE_VERSION}}
-          cache: "npm"
+          node-version: 22
+          cache: npm
 
-      - name: "Setup PHP"
-        uses: "shivammathur/setup-php@v2"
-        with:
-          php-version: "latest"
-
-      - name: "composer install"
-        run: composer install --no-cache --ignore-platform-reqs --no-interaction --prefer-dist --optimize-autoloader --apcu-autoloader
-
-
-      - run: npm i
-      - run: npm run nova:install
+      - run: npm ci
       - run: npm run build

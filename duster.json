@@ -1,7 +1,8 @@
 {
     "exclude": [
         "bootstrap",
-        "config"
+        "config",
+        "tests/Fixtures"
     ],
     "scripts": {
         "lint": {

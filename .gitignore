@@ -44,3 +44,4 @@ lighthouse-audit*
 /node_modules
 /vendor
 /packages
+.phpunit.cache

@@ -1,0 +1,16 @@
+{
+    "name": "laravel/nova",
+    "description": "Test-only stand-in for the parts of the Laravel Nova API used by stepanenko3 packages. It is NOT Laravel Nova.",
+    "version": "5.99.0",
+    "license": "MIT",
+    "require": {
+        "php": "^8.1",
+        "illuminate/support": "*",
+        "inertiajs/inertia-laravel": "^1.0|^2.0|^3.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Laravel\\Nova\\": "src/"
+        }
+    }
+}

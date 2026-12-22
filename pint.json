@@ -386,10 +386,6 @@
         "set_type_to_cast": true,
         "string_length_to_empty": true,
         "ternary_to_elvis_operator": true,
-
-
-
-
         "declare_strict_types": false,
         "yoda_style": false,
         "group_import": false,
@@ -401,5 +397,8 @@
         "assign_null_coalescing_to_coalesce_equal": true,
         "ternary_to_null_coalescing": true,
         "get_class_to_class_keyword": true
-    }
+    },
+    "exclude": [
+        "tests/Fixtures"
+    ]
 }
