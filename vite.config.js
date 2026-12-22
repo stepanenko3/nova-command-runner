@@ -22,13 +22,14 @@ export default defineConfig({
             fileName: () => "js/tool.js",
             cssFileName: "css/tool",
         },
-        rollupOptions: {
-            external: ["vue", "Nova", "LaravelNova"],
+        // Nova 5 provides Vue and its own helpers as globals (as in laravel/nova-devtool).
+        rolldownOptions: {
+            external: ["vue", "laravel-nova", "laravel-nova-ui"],
             output: {
                 globals: {
                     vue: "Vue",
-                    nova: "Nova",
                     "laravel-nova": "LaravelNova",
+                    "laravel-nova-ui": "LaravelNovaUi",
                 },
             },
         },

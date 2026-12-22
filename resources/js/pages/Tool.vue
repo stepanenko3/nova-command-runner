@@ -187,7 +187,7 @@
                 class="flex flex-col justify-center items-center px-6 py-8"
             >
                 <Icon
-                    type="search"
+                    name="magnifying-glass"
                     class="mb-3 text-gray-300 dark:text-gray-500"
                     width="50"
                     height="50"
@@ -312,6 +312,7 @@
 import { ref, onMounted } from "vue";
 import Button from "../components/Button.vue";
 import ToolbarButton from "../components/ToolbarButton.vue";
+import { Icon } from "laravel-nova-ui";
 
 const __ = (key) => {
     return window.Nova && window.Nova.config && window.Nova.config('translations') && window.Nova.config('translations')[key] 
