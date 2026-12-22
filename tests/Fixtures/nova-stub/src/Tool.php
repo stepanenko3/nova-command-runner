@@ -17,12 +17,12 @@ abstract class Tool
         return new static(...$arguments);
     }
 
-    public function boot(): void
+    public function boot()
     {
         //
     }
 
-    public function menu(Request $request): void
+    public function menu(Request $request)
     {
         //
     }
