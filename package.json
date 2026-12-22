@@ -1,22 +1,19 @@
 {
     "name": "nova-command-runner",
     "private": true,
+    "type": "module",
     "scripts": {
         "dev": "vite build --watch",
-        "build": "vite build",
-        "nova:install": "npm --prefix='vendor/laravel/nova' ci"
+        "build": "vite build"
     },
     "devDependencies": {
-        "@inertiajs/inertia": "^0.11.1",
-        "@inertiajs/inertia-vue3": "^0.6.0",
-        "@tailwindcss/vite": "^4.2.1",
-        "@vitejs/plugin-vue": "^5.2.1",
-        "@vue/compiler-sfc": "^3.5.13",
-        "postcss": "^8.4.49",
-        "vite": "^6.2.1"
+        "@tailwindcss/vite": "^4.3.5",
+        "@vitejs/plugin-vue": "^6.1.2",
+        "tailwindcss": "^4.3.5",
+        "vite": "^8.4.5",
+        "vue": "^3.5.48"
     },
-    "dependencies": {
-        "autoprefixer": "^10.4.20",
-        "tailwindcss": "^4.0.14"
+    "engines": {
+        "node": "^20.19.0 || >=22.12.0"
     }
 }

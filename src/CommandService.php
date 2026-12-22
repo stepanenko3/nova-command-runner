@@ -40,13 +40,16 @@ class CommandService
 
         $run->setType($command->getType());
         $run->setCommand($command->getParsedCommand());
-        $run->setRanAt(now()->timestamp);
+        $run->setGroup($command->getGroup());
+        $run->setRanAt((string) now()->timestamp);
         $start = microtime(true);
 
         try {
             $buffer = new BufferedOutput();
             if ($command->getType() === self::$TYPE_ARTISAN) {
-                Artisan::call($command->getParsedCommand(), [], $buffer);
+                // Web requests have no terminal: never let a command wait for input
+                // (e.g. PsySH's project trust prompt in `tinker`, confirmations).
+                Artisan::call(self::withoutInteraction($command->getParsedCommand()), [], $buffer);
             } elseif ($command->getType() === self::$TYPE_BASH) {
                 Process::fromShellCommandline($command->getParsedCommand(), base_path(), null, null, null)
                     ->run(function ($type, $message) use ($buffer): void {
@@ -77,6 +80,16 @@ class CommandService
         $run->setDuration(round(microtime(true) - $start, 4));
 
         return $run;
+    }
+
+    public static function withoutInteraction(
+        string $command,
+    ): string {
+        if (preg_match('/(^|\s)(--no-interaction|-n)(\s|=|$)/', $command)) {
+            return $command;
+        }
+
+        return $command . ' --no-interaction';
     }
 
     public static function parseCommandForQueue(

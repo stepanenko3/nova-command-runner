@@ -40,6 +40,7 @@ return [
                         'app-cache' => 'Clear Application Cache',
                     ],
                     'placeholder' => 'Select An Option',
+                    'required' => true, // set to false to make the variable optional
                 ],
             ],
         ],
@@ -74,14 +75,14 @@ return [
         ],
 
         // Queueing commands
-        'Clear Cache' => [
+        'Clear Cache (queued)' => [
             'run' => 'cache:clear --should-queue',
             'type' => 'danger',
             'group' => 'Cache',
         ],
 
         // Queueing commands with custom connection and queue
-        'Clear Cache' => [
+        'Clear Cache (high queue)' => [
             'run' => 'cache:clear --should-queue --cr-connection=database --cr-queue=high',
             'type' => 'danger',
             'group' => 'Cache',
@@ -97,8 +98,11 @@ return [
     // Any additional info to display on the tool page. Can contain string and html.
     'help' => '',
 
-    // Allow running of custom artisan and bash(shell) commands
-    'custom_commands' => ['artisan','bash'],
+    // Which free-form commands users may type in the "custom command" input.
+    // Shell access lets anyone who can open this tool read .env and run any
+    // program on the server, so 'bash' is not enabled by default.
+    // Predefined commands from the 'commands' array above always work.
+    'custom_commands' => ['artisan'],
 
     'without_overlapping' => [
         // Blocks running commands simultaneously under the given groups. Use '*' for block all groups
@@ -112,8 +116,8 @@ return [
         ],
     ],
 
-    // Allow running of custom artisan commands only(disable custom bash(shell) commands)
-//    'custom_commands' => ['artisan'],
+    // Allow running of custom artisan and bash(shell) commands
+//    'custom_commands' => ['artisan', 'bash'],
 
     // Allow running of custom bash(shell) commands only(disable custom artisan commands)
 //    'custom_commands' => ['bash'],

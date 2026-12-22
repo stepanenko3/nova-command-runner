@@ -1,0 +1,10 @@
+/tests export-ignore
+/.github export-ignore
+/screenshots export-ignore
+/node_modules export-ignore
+/package.json export-ignore
+/package-lock.json export-ignore
+/vite.config.js export-ignore
+/phpunit.xml.dist export-ignore
+/duster.json export-ignore
+/pint.json export-ignore

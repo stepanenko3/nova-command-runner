@@ -167,7 +167,7 @@
                         <td
                             class="px-2 py-2 border-t border-gray-100 dark:border-gray-700 whitespace-nowrap cursor-pointer dark:bg-gray-800 group-hover:bg-gray-50 dark:group-hover:bg-gray-900"
                         >
-                            <pre v-html="value.result"></pre>
+                            <pre>{{ value.result }}</pre>
                         </td>
                         <td
                             class="px-2 py-2 border-t border-gray-100 dark:border-gray-700 whitespace-nowrap cursor-pointer dark:bg-gray-800 group-hover:bg-gray-50 dark:group-hover:bg-gray-900"
@@ -241,8 +241,16 @@
                             v-if="variable.field === 'select'"
                             v-model="variable.value"
                         >
-                            <option v-for="option in variable.options">
-                                {{ option }}
+                            <option
+                                v-for="(optionLabel, optionValue) in variable.options"
+                                :key="optionValue"
+                                :value="
+                                    Array.isArray(variable.options)
+                                        ? optionLabel
+                                        : optionValue
+                                "
+                            >
+                                {{ optionLabel }}
                             </option>
                         </select>
 
@@ -415,8 +423,9 @@ function runCommand() {
     if (runningCommand.value.variables) {
         Object.keys(runningCommand.value.variables).forEach((variable) => {
             if (
-                runningCommand.value.variables[variable].value == null ||
-                runningCommand.value.variables[variable].value.length === 0
+                runningCommand.value.variables[variable].required !== false &&
+                (runningCommand.value.variables[variable].value == null ||
+                    runningCommand.value.variables[variable].value.length === 0)
             ) {
                 readyToSubmit = false;
 

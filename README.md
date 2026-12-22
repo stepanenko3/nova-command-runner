@@ -14,8 +14,8 @@ This [Nova](https://nova.laravel.com) tool lets you run artisan and bash command
 
 ## Requirements
 
-- `php: >=8.0`
-- `laravel/nova: ^4.0`
+- `php: ^8.1`
+- `laravel/nova: ^4.0|^5.0`
 
 ## Features
 
@@ -62,6 +62,31 @@ php artisan vendor:publish --provider="Stepanenko3\NovaCommandRunner\ToolService
 ```
 
 Add your commands to `config/nova-command-runner.php`
+
+### Restricting access
+
+Anyone who can open the tool can run its commands, so limit it to the people who need it.
+Nova's `canSee` applies to the page and to the tool's API routes:
+
+```php
+public function tools()
+{
+    return [
+        (new \Stepanenko3\NovaCommandRunner\CommandRunnerTool)
+            ->canSee(fn ($request) => $request->user()?->isAdmin()),
+    ];
+}
+```
+
+### Security
+
+- Only commands defined in `commands`, and free-form commands of the types listed in
+  `custom_commands`, are executed. The server checks this; hiding the input in the UI is not the only guard.
+- Free-form shell commands (`'custom_commands' => ['artisan', 'bash']`) are **off by default**:
+  they give full shell access to the server (for example `cat .env`). Enable them only if you accept that.
+- Variable values of `bash` commands are shell-escaped, values of `select` variables must be one of the options,
+  and only the flags defined for a command can be added.
+- Artisan commands run with `--no-interaction`, because a web request has no terminal to answer prompts.
 
 ## Usage
 
@@ -163,14 +188,14 @@ in the configuration file.
     ],
 
     // Queueing commands
-    'Clear Cache' => [
+    'Clear Cache (queued)' => [
         'run' => 'cache:clear --should-queue',
         'type' => 'danger',
         'group' => 'Cache',
     ],
 
     // Queueing commands on custom queue and connection
-    'Clear Cache' => [
+    'Clear Cache (high queue)' => [
         'run' => 'cache:clear --should-queue --cr-queue=high --cr-connection=database',
         'type' => 'danger',
         'group' => 'Cache',
@@ -231,6 +256,27 @@ Add your command to config commands list
 ]
 ```
 
+### Optional variables
+
+Variables are required by default. Set `'required' => false` to let the user leave one empty:
+
+```php
+'Forget cache key' => [
+    'run' => 'cache:forget {key} {store}',
+    'variables' => [
+        ['label' => 'key'],
+        ['label' => 'store', 'required' => false], // empty value = default cache store
+    ],
+],
+```
+
+### Commands that are only registered in the console
+
+Some packages (for example Laravel Horizon) register their Artisan commands only when the app
+runs in the console, so they are unknown inside a web request ("command not found").
+Run them on the queue with `--should-queue` (the worker is a console process),
+or register them in your application yourself.
+
 ### Other Customizations
 
 ```php
@@ -246,11 +292,11 @@ Add your command to config commands list
 // Groups whose commands should not be running simultaneously, ['*'] to apply this globally to all commands
 'unique_command_groups' => [],
 
-// Allow running of custom artisan and bash(shell) commands
-'custom_commands' => ['artisan','bash'],
-
-// Allow running of custom artisan commands only(disable custom bash(shell) commands)
+// Allow running of custom artisan commands only (default)
 'custom_commands' => ['artisan'],
+
+// Allow running of custom artisan and bash(shell) commands. This gives full shell access!
+'custom_commands' => ['artisan', 'bash'],
 
 // Allow running of custom bash(shell) commands only(disable custom artisan commands)
 'custom_commands' => ['bash'],
